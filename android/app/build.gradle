@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' version '9.4.1' }
+android {
+    namespace 'local.drivelink'
+    compileSdk { version = release(37) }
+    defaultConfig {
+        applicationId 'local.drivelink'
+        minSdk 26
+        targetSdk 37
+        versionCode 7
+        versionName '0.5.5'
+    }
+}
+dependencies {
+    implementation 'androidx.activity:activity:1.8.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4'
+    testImplementation 'junit:junit:4.13.2'
+}

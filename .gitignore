@@ -1,0 +1,40 @@
+# Local development
+.DS_Store
+.idea/
+.venv/
+.pioenv/
+.pio/
+.gradle/
+.kotlin/
+build/
+local.properties
+__pycache__/
+*.pyc
+*.log
+
+# Generated packages, firmware and private flash dumps
+/dist/
+*.apk
+*.aab
+*.bin
+*.elf
+*.map
+/DriveLink-*.zip
+
+# Signing material and machine-specific secrets
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+*.key
+key.properties
+keystore.properties
+signing.properties
+.env
+.env.*
+!.env.example
+
+# Local project notes
+/DriveLink-Codex-Plan.md
+/IMPLEMENTATION_STATUS.md

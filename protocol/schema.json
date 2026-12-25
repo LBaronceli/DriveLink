@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "DriveLink v1 JSON bodies. Select the definition by message type. Type 6 is binary. Byte limits and cross-message constraints are in PROTOCOL.md.",
+  "oneOf": [{"$ref":"#/$defs/hello"},{"$ref":"#/$defs/state"},{"$ref":"#/$defs/command"},{"$ref":"#/$defs/result"},{"$ref":"#/$defs/begin"},{"$ref":"#/$defs/end"},{"$ref":"#/$defs/artResult"},{"$ref":"#/$defs/sync"}],
+  "$defs": {
+    "id":{"type":"integer","minimum":1,"maximum":2147483647},
+    "token":{"type":"string","maxLength":64},
+    "text":{"type":["string","null"],"maxLength":512},
+    "quantity":{"type":["integer","null"],"minimum":0},
+    "op":{"enum":["PLAY","PAUSE","PREVIOUS","NEXT","VOL_UP","VOL_DOWN","SET_VOLUME","SEEK_MS","SEEK_REL_MS"]},
+    "hello":{
+      "type":"object","required":["version","build","capabilities","max_image"],
+      "properties":{"version":{"const":1},"build":{"type":"string"},"capabilities":{"type":"array","items":{"type":"string"}},"max_image":{"enum":[0,18432,32256]},"device_name":{"type":"string","pattern":"^[ -~]{1,24}$"}}
+    },
+    "state":{
+      "type":"object","required":["session_id","track_id","source","label","title","artist","album","playback","position_ms","duration_ms","speed","actions","is_live","volume","max_volume","art_id","state_seq"],
+      "properties":{
+        "session_id":{"$ref":"#/$defs/token"},"track_id":{"$ref":"#/$defs/token"},
+        "source":{"type":"string"},"label":{"type":"string"},"title":{"$ref":"#/$defs/text"},"artist":{"$ref":"#/$defs/text"},"album":{"$ref":"#/$defs/text"},
+        "playback":{"enum":["PLAYING","PAUSED","STOPPED","BUFFERING"]},"position_ms":{"$ref":"#/$defs/quantity"},"duration_ms":{"type":["integer","null"],"minimum":1},
+        "speed":{"type":"number"},"actions":{"type":"array","items":{"$ref":"#/$defs/op"}},"is_live":{"type":["boolean","null"]},
+        "volume":{"$ref":"#/$defs/quantity"},"max_volume":{"$ref":"#/$defs/quantity"},"art_id":{"type":["string","null"],"maxLength":64},"state_seq":{"$ref":"#/$defs/id"},
+        "local_epoch_s":{"type":"integer","minimum":946684800,"maximum":4102444799},
+        "battery_pct":{"type":["integer","null"],"minimum":0,"maximum":100},
+        "nav_enabled":{"type":"boolean"},
+        "nav_title":{"type":["string","null"],"maxLength":128},
+        "nav_detail":{"type":["string","null"],"maxLength":128}
+      }
+    },
+    "command":{
+      "type":"object","required":["command_id","session_id","track_id","operation"],
+      "properties":{"command_id":{"$ref":"#/$defs/id"},"session_id":{"$ref":"#/$defs/token"},"track_id":{"$ref":"#/$defs/token"},"operation":{"$ref":"#/$defs/op"},"value":{"type":"integer"}},
+      "if":{"properties":{"operation":{"enum":["SEEK_REL_MS","SEEK_MS","SET_VOLUME"]}}},"then":{"required":["value"]}
+    },
+    "result":{
+      "type":"object","required":["command_id","status"],
+      "properties":{"command_id":{"$ref":"#/$defs/id"},"status":{"enum":["accepted","unsupported","no_session","rejected","error"]}}
+    },
+    "begin":{
+      "type":"object","required":["transfer_id","art_id","track_id","format","width","height","size","crc32"],
+      "properties":{"transfer_id":{"$ref":"#/$defs/id"},"art_id":{"$ref":"#/$defs/token"},"track_id":{"$ref":"#/$defs/token"},"format":{"const":"RGB565LE"},"width":{"type":"integer","minimum":1,"maximum":144},"height":{"type":"integer","minimum":1,"maximum":112},"size":{"type":"integer","minimum":2,"maximum":32256,"multipleOf":2},"crc32":{"type":"integer","minimum":0,"maximum":4294967295}}
+    },
+    "end":{"type":"object","required":["transfer_id"],"properties":{"transfer_id":{"$ref":"#/$defs/id"}},"additionalProperties":false},
+    "artResult":{"type":"object","required":["transfer_id","success","reason"],"properties":{"transfer_id":{"$ref":"#/$defs/id"},"success":{"type":"boolean"},"reason":{"type":"string"}}},
+    "sync":{"type":"object","maxProperties":0}
+  }
+}
